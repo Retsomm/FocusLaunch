@@ -124,16 +124,16 @@ export class SpaceScene extends Phaser.Scene {
   create() {
     const { width, height } = this.scale
 
-    this.bgGraphics = this.add.graphics()
+    this.bgGraphics = this.add.graphics().setDepth(0)
     this.drawSpaceBackground(width, height)
 
-    this.nebulaGraphics = this.add.graphics()
+    this.nebulaGraphics = this.add.graphics().setDepth(1)
     this.drawNebula(width, height)
 
     this.stars = makeStars(width, height)
-    this.starGraphics = this.add.graphics()
+    this.starGraphics = this.add.graphics().setDepth(2)
 
-    this.rocketGraphics = this.add.graphics()
+    this.rocketGraphics = this.add.graphics().setDepth(10)
     this.eventManager = new SpaceEventManager(this)
   }
 
@@ -283,8 +283,12 @@ export class SpaceScene extends Phaser.Scene {
     const floatY = Math.sin(this.floatTime * 1.4) * 5
     const tiltX  = Math.cos(this.floatTime * 0.9) * 1.5
 
-    const rocketCx = width * 0.5 + tiltX
-    const rocketCy = height * 0.72 + floatY
+    // Use hardcoded game world dimensions (set in PhaserGame config: 800×600)
+    // this.scale.height / cameras.main.height both return CSS display size in Phaser 4 FIT mode
+    const GAME_W = 800
+    const GAME_H = 600
+    const rocketCx = GAME_W * 0.5 + tiltX
+    const rocketCy = GAME_H * 0.82 + floatY  // 82% down → cy=492, flame ends at ~534, 66px from bottom
 
     if (appearanceLevel !== this.lastAppearance || isRunning !== this.lastRunning) {
       this.lastAppearance = appearanceLevel

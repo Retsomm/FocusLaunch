@@ -1,39 +1,54 @@
+import { TC, hexA } from '../design'
 import { usePomodoro } from '../hooks/usePomodoro'
 import { useTimerStore } from '../stores/timerStore'
+import { Ico } from './Ico'
 
 export function ControlPanel() {
-  const { stopwatchTime, stopwatchRunning, setStopwatchRunning, formatTime } =
-    usePomodoro()
+  const { stopwatchTime, stopwatchRunning, setStopwatchRunning, formatTime } = usePomodoro()
   const setStopwatchTime = useTimerStore((s) => s.setStopwatchTime)
 
-  const toggleStopwatch = () => setStopwatchRunning(!stopwatchRunning)
-  const resetStopwatch = () => {
+  const toggle = () => setStopwatchRunning(!stopwatchRunning)
+  const resetSw = () => {
     setStopwatchRunning(false)
     setStopwatchTime(0)
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 bg-white/5 rounded-2xl px-6 py-4 border border-white/10">
-      <span className="text-xs text-white/50 uppercase tracking-widest">碼表</span>
-      <span className="text-2xl font-mono font-bold text-green-300 tracking-widest">
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <div style={{
+        fontFamily: TC.mono, fontSize: 40, fontWeight: 700, color: TC.textHi,
+        letterSpacing: '0.02em', textShadow: `0 0 20px ${hexA(TC.teal, 0.5)}`,
+      }}>
         {formatTime(stopwatchTime)}
-      </span>
-      <div className="flex gap-2">
+      </div>
+      <div style={{ display: 'flex', gap: 10 }}>
         <button
-          onClick={toggleStopwatch}
-          className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all
-            ${stopwatchRunning
-              ? 'bg-yellow-500 text-black hover:bg-yellow-400'
-              : 'bg-green-600 text-white hover:bg-green-500'
-            }`}
+          onClick={toggle}
+          style={{
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            padding: '12px 22px', borderRadius: 12,
+            border: `1px solid ${hexA(TC.teal, 0.55)}`, cursor: 'pointer',
+            background: `linear-gradient(180deg, ${hexA(TC.teal, 0.9)}, ${hexA('#1a9e94', 0.9)})`,
+            color: '#021a18', fontWeight: 700, fontFamily: TC.font, fontSize: 15,
+            boxShadow: `0 8px 24px ${hexA(TC.teal, 0.35)}, inset 0 1px 0 ${hexA('#ffffff', 0.4)}`,
+          }}
         >
-          {stopwatchRunning ? '⏸' : '▶'}
+          <Ico name={stopwatchRunning ? 'reset' : 'play'} size={16} color="#021a18" stroke={2} />
+          {stopwatchRunning ? '暫停' : '開始'}
         </button>
         <button
-          onClick={resetStopwatch}
-          className="px-4 py-1.5 rounded-full text-sm bg-white/10 text-white/70 hover:bg-white/20 transition-all"
+          onClick={resetSw}
+          style={{
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+            padding: '10px 16px', borderRadius: 11, cursor: 'pointer',
+            fontFamily: TC.font, fontWeight: 600, fontSize: 14,
+            border: `1px solid ${TC.glassBorder}`,
+            background: hexA('#0d1d38', 0.5),
+            color: TC.textMid,
+          }}
         >
-          ↺
+          <Ico name="reset" size={16} color={TC.textMid} />
+          重設
         </button>
       </div>
     </div>

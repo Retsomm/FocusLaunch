@@ -14,3 +14,12 @@ body {
   width: 100%;
   min-height: 100vh;
 }
+
+/* hover reveal for todo delete button */
+.todo-item:hover .todo-delete {
+  opacity: 1 !important;
+  color: rgba(255, 100, 100, 0.7) !important;
+}
+.todo-delete:hover {
+  color: rgb(255, 80, 80) !important;
+}

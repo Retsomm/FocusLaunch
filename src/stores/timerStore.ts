@@ -3,6 +3,20 @@ import { persist } from 'zustand/middleware'
 
 export type TimerMode = 'pomodoro' | 'stopwatch'
 
+export interface Todo {
+  id: string
+  title: string
+  completed: boolean
+  createdAt: number
+}
+
+export interface CompletedPomodoro {
+  id: string
+  timestamp: number
+  label: string
+  todoId?: string
+}
+
 interface TimerState {
   mode: TimerMode
   totalTime: number
@@ -15,6 +29,11 @@ interface TimerState {
   coins: number
   totalPomodoros: number
   appearanceLevel: number
+  // Completion modal
+  showCompletionModal: boolean
+  completedPomodoros: CompletedPomodoro[]
+  // Todo list
+  todos: Todo[]
 
   setMode: (mode: TimerMode) => void
   setTotalTime: (seconds: number) => void
@@ -28,6 +47,11 @@ interface TimerState {
   spendCoins: (n: number) => boolean
   setAppearanceLevel: (level: number) => void
   incrementPomodoros: () => void
+  setShowCompletionModal: (show: boolean) => void
+  addCompletedPomodoro: (data: Omit<CompletedPomodoro, 'id'>) => void
+  addTodo: (title: string) => string
+  toggleTodo: (id: string) => void
+  deleteTodo: (id: string) => void
 }
 
 export const useTimerStore = create<TimerState>()(
@@ -43,6 +67,9 @@ export const useTimerStore = create<TimerState>()(
       coins: 0,
       totalPomodoros: 0,
       appearanceLevel: 0,
+      showCompletionModal: false,
+      completedPomodoros: [],
+      todos: [],
 
       setMode: (mode) => set({ mode }),
       setTotalTime: (totalTime) => set({ totalTime }),
@@ -65,7 +92,36 @@ export const useTimerStore = create<TimerState>()(
       },
       setAppearanceLevel: (level) => set({ appearanceLevel: level }),
       incrementPomodoros: () =>
-        set((state) => ({ totalPomodoros: state.totalPomodoros + 1 })),
+        set((state) => ({
+          totalPomodoros: state.totalPomodoros + 1,
+          showCompletionModal: true,
+        })),
+      setShowCompletionModal: (show) => set({ showCompletionModal: show }),
+      addCompletedPomodoro: (data) =>
+        set((state) => ({
+          completedPomodoros: [
+            ...state.completedPomodoros,
+            { ...data, id: `${Date.now()}-${Math.random()}` },
+          ],
+        })),
+      addTodo: (title) => {
+        const id = `todo-${Date.now()}-${Math.random()}`
+        set((state) => ({
+          todos: [
+            { id, title, completed: false, createdAt: Date.now() },
+            ...state.todos,
+          ],
+        }))
+        return id
+      },
+      toggleTodo: (id) =>
+        set((state) => ({
+          todos: state.todos.map((t) =>
+            t.id === id ? { ...t, completed: !t.completed } : t
+          ),
+        })),
+      deleteTodo: (id) =>
+        set((state) => ({ todos: state.todos.filter((t) => t.id !== id) })),
     }),
     {
       name: 'space-pomodoro',
@@ -73,6 +129,8 @@ export const useTimerStore = create<TimerState>()(
         coins: state.coins,
         totalPomodoros: state.totalPomodoros,
         appearanceLevel: state.appearanceLevel,
+        completedPomodoros: state.completedPomodoros,
+        todos: state.todos,
       }),
     }
   )

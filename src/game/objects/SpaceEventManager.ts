@@ -186,7 +186,6 @@ function drawSatellite(g: Phaser.GameObjects.Graphics, time: number): void {
 class SpaceEvent {
   readonly type: SpaceEventType
   readonly coins: number
-  private radius: number
   private variant: number
 
   x: number
@@ -195,16 +194,14 @@ class SpaceEvent {
   vy: number
 
   private g: Phaser.GameObjects.Graphics
-  private pulseG: Phaser.GameObjects.Graphics
   lifetime = 0
   private maxLifetime = 9000  // ms
-  private pulseTime = 0
   collected = false
+  private coinsAwarded = false
   private readonly AUTO_COLLECT_MS = 1000
 
   constructor(scene: Phaser.Scene, cfg: EventConfig, experience: number) {
     this.type = cfg.type
-    this.radius = cfg.radius
     this.variant = Math.floor(Math.random() * 3)
 
     const coinScale = 1 + Math.min(experience * 0.08, 2)
@@ -242,28 +239,16 @@ class SpaceEvent {
       this.vy = (Math.random() - 0.5) * cfg.speed * 0.6
     }
 
-    this.pulseG = scene.add.graphics()
     this.g = scene.add.graphics()
   }
 
   update(delta: number, time: number): void {
     if (this.collected) return
     this.lifetime += delta
-    this.pulseTime += delta
 
     const dt = delta / 1000
     this.x += this.vx * dt
     this.y += this.vy * dt
-
-    // Pulse hint ring (fades in/out)
-    this.pulseG.clear()
-    const pulsePhase = (this.pulseTime % 1200) / 1200
-    if (pulsePhase < 0.6) {
-      const alpha = Math.sin(pulsePhase * Math.PI / 0.6) * 0.4
-      const r = this.radius + 8 + pulsePhase * 12
-      this.pulseG.lineStyle(2, 0xffffff, alpha)
-      this.pulseG.strokeCircle(this.x, this.y, r)
-    }
 
     // Draw event sprite
     this.g.clear()
@@ -286,7 +271,6 @@ class SpaceEvent {
 
   collect(scene: Phaser.Scene): void {
     this.collected = true
-    this.pulseG.destroy()
     this.g.destroy()
 
     // Burst effect
@@ -341,13 +325,17 @@ class SpaceEvent {
 
   destroy(): void {
     if (!this.collected) {
-      this.pulseG.destroy()
       this.g.destroy()
     }
   }
 
   shouldAutoCollect(): boolean {
-    return !this.collected && this.lifetime >= this.AUTO_COLLECT_MS
+    return !this.coinsAwarded && this.lifetime >= this.AUTO_COLLECT_MS
+  }
+
+  silentCollect(): void {
+    this.coinsAwarded = true
+    useTimerStore.getState().addCoins(this.coins)
   }
 }
 
@@ -385,7 +373,7 @@ export class SpaceEventManager {
       const ev = this.events[i]
       ev.update(delta, time)
       if (ev.shouldAutoCollect()) {
-        ev.collect(this.scene)
+        ev.silentCollect()
       }
       if (ev.isExpired(width, height)) {
         ev.destroy()

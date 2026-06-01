@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FocusLaunch · 最終設計圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;400;600;700;800&family=Orbitron:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #0a0d14; font-family: "Exo 2","Noto Sans TC",system-ui; }
+  * { box-sizing: border-box; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 48px 40px 80px; }
+  .page-head { color: #eaf4ff; margin-bottom: 8px; }
+  .page-head h1 { font-size: 28px; font-weight: 800; letter-spacing: 0.04em; margin: 0; }
+  .page-head p { color: #6f8aa8; font-size: 14px; margin: 8px 0 0; letter-spacing: 0.04em; }
+  .frame { margin-top: 44px; }
+  .frame-label { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .frame-label .n { font-family: Orbitron, monospace; font-size: 13px; color: #5fd4ff; letter-spacing: 0.1em; }
+  .frame-label .t { font-size: 17px; font-weight: 700; color: #eaf4ff; letter-spacing: 0.04em; }
+  .frame-label .d { font-size: 13px; color: #6f8aa8; }
+  .board { border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(150,210,255,0.12); }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" fill="#060c1c"/>
+  <circle cx="72" cy="74" r="26" fill="#15405f"/>
+  <path d="M50 22 C58 27 60 38 60 46 C60 52 57 58 54 62 L46 62 C43 58 40 52 40 46 C40 38 42 27 50 22 Z" fill="#cfe6f7"/>
+  <circle cx="50" cy="42" r="5" fill="#5fd4ff"/>
+  <path d="M46 70 l4 8 l4 -8" fill="#5fd4ff"/>
+</svg>
+</template>
+<div id="root"></div>
+
+<script type="text/babel" src="space.jsx"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="start-screens.jsx"></script>
+<script type="text/babel" src="game-hud.jsx"></script>
+<script type="text/babel" src="final.jsx"></script>
+
+<script type="text/babel">
+function Frame({ n, title, desc, w, h, children }) {
+  return (
+    <div className="frame">
+      <div className="frame-label">
+        <span className="n">{n}</span>
+        <span className="t">{title}</span>
+        <span className="d">{desc} · {w}×{h}</span>
+      </div>
+      <div className="board" style={{ width: w, height: h }}>{children}</div>
+    </div>
+  );
+}
+function App() {
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <h1>FocusLaunch · 最終設計圖</h1>
+        <p>冷冽藍青科幻 · 寫實 3D 太空 · 玻璃儀表 HUD　|　起始畫面 A ＋ 主畫面 HUD A ＋ 半圓計時 V3</p>
+      </div>
+      <Frame n="SCREEN 01" title="起始畫面 · 宇宙任務" desc="居中任務，火箭光暈 + 地平線行星" w={1280} h={800}>
+        <StartA />
+      </Frame>
+      <Frame n="SCREEN 02" title="遊戲主畫面 · 任務 HUD" desc="頂部列 + 右側計時塢（半圓儀表）" w={1280} h={720}>
+        <HudFinal />
+      </Frame>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
