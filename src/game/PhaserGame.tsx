@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import * as Phaser from 'phaser'
 import { BootScene } from './scenes/BootScene'
 import { SpaceScene } from './scenes/SpaceScene'
@@ -6,9 +6,10 @@ import { UIScene } from './scenes/UIScene'
 
 interface PhaserGameProps {
   className?: string
+  style?: CSSProperties
 }
 
-export function PhaserGame({ className }: PhaserGameProps) {
+export function PhaserGame({ className, style }: PhaserGameProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
 
@@ -19,7 +20,7 @@ export function PhaserGame({ className }: PhaserGameProps) {
       type: Phaser.AUTO,
       parent: containerRef.current,
       width: 800,
-      height: 320,
+      height: 600,
       backgroundColor: '#000010',
       scene: [BootScene, SpaceScene, UIScene],
       scale: {
@@ -36,5 +37,5 @@ export function PhaserGame({ className }: PhaserGameProps) {
     }
   }, [])
 
-  return <div ref={containerRef} className={className} />
+  return <div ref={containerRef} className={className} style={style} />
 }

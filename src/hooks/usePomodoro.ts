@@ -49,7 +49,8 @@ export function usePomodoro() {
         const next = cur - 1
         if (next <= 0) {
           playNotification()
-          useTimerStore.setState({ currentTime: 0, isRunning: false, progress: 1 })
+          const { totalTime } = useTimerStore.getState()
+          useTimerStore.setState({ currentTime: totalTime, isRunning: false, progress: 0 })
           useTimerStore.getState().incrementPomodoros()
         } else {
           useTimerStore.setState({ currentTime: next, progress: 1 - next / tot })

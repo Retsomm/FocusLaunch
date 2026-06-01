@@ -11,7 +11,7 @@ export function CoinDisplay() {
         <span className="text-sm font-bold text-yellow-300 tabular-nums">{coins}</span>
       </div>
       <div className="flex items-center gap-1.5 bg-white/8 border border-white/15 rounded-full px-3 py-1">
-        <span className="text-xs">🍅</span>
+        <span className="text-xs">🚀</span>
         <span className="text-xs text-white/60 tabular-nums">{totalPomodoros}</span>
       </div>
     </div>

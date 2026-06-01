@@ -1,90 +1,106 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { PhaserGame } from './game/PhaserGame'
-import { ClockDisplay } from './components/ClockDisplay'
-import { PomodoroTimer } from './components/PomodoroTimer'
-import { TimerSelector } from './components/TimerSelector'
-import { ControlPanel } from './components/ControlPanel'
-import { CoinDisplay } from './components/CoinDisplay'
 import { ShopPanel } from './components/ShopPanel'
+import { CompletionModal } from './components/CompletionModal'
+import { SplashScreen } from './components/SplashScreen'
+import { TodoPanel } from './components/TodoPanel'
+import { TopBar } from './components/TopBar'
+import { TimerPanel } from './components/TimerPanel'
+import { ControlPanel } from './components/ControlPanel'
+import { TC, hexA } from './design'
+import { Ico } from './components/Ico'
+import { useTimerStore } from './stores/timerStore'
 
 type TabMode = 'space' | 'stopwatch'
 
 export default function App() {
   const [tab, setTab] = useState<TabMode>('space')
   const [shopOpen, setShopOpen] = useState(false)
+  const [todoOpen, setTodoOpen] = useState(false)
+  const [started, setStarted] = useState(false)
+  const showCompletionModal = useTimerStore((s) => s.showCompletionModal)
+  const isRunning = useTimerStore((s) => s.isRunning)
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#000010] to-[#0a0820] text-white flex flex-col select-none overflow-hidden">
-      {/* Top bar */}
-      <header className="flex items-center justify-between px-4 py-2.5 border-b border-white/10">
-        <ClockDisplay />
-        <CoinDisplay />
-        <div className="flex gap-2">
-          <TabBtn active={tab === 'space'} onClick={() => setTab('space')}>
-            🚀 太空
-          </TabBtn>
-          <TabBtn active={tab === 'stopwatch'} onClick={() => setTab('stopwatch')}>
-            ⏱ 碼表
-          </TabBtn>
-        </div>
-      </header>
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', background: TC.void0 }}>
+      {/* Phaser canvas — full-screen background */}
+      <PhaserGame style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
 
-      {/* Phaser canvas */}
-      <div className="relative bg-black/30">
-        <PhaserGame className="w-full" />
-        {/* Hint overlay when timer not running */}
-        <TimerHint tab={tab} />
+      {/* TopBar HUD */}
+      <TopBar
+        tab={tab}
+        onTabChange={setTab}
+        onTodoOpen={() => setTodoOpen(true)}
+        onShopOpen={() => setShopOpen(true)}
+      />
+
+      {/* Right side panel: timer (space) or stopwatch */}
+      <div style={{ position: 'absolute', top: 72, right: 18, zIndex: 8 }}>
+        {tab === 'space' ? <TimerPanel /> : <StopwatchPanel />}
       </div>
 
-      {/* Bottom panel */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-4 px-4 py-5">
-        {tab === 'space' ? (
-          <>
-            <TimerSelector />
-            <PomodoroTimer />
-            <button
-              onClick={() => setShopOpen(true)}
-              className="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/30 transition-all"
-            >
-              🛸 火箭升級商店
-            </button>
-          </>
-        ) : (
-          <ControlPanel />
-        )}
+      {/* Bottom-left status pills */}
+      <div style={{
+        position: 'absolute', bottom: 14, left: 18, zIndex: 8,
+        display: 'flex', gap: 8,
+      }}>
+        <StatusPill icon="bolt" color={TC.cyan}>{isRunning ? '航行中' : '引擎待命'}</StatusPill>
+        <StatusPill icon="target" color={TC.steel}>座標 KEPLER-9</StatusPill>
       </div>
 
-      {/* Shop overlay */}
+      {/* Modals */}
       {shopOpen && <ShopPanel onClose={() => setShopOpen(false)} />}
+      {todoOpen && <TodoPanel onClose={() => setTodoOpen(false)} />}
+      {showCompletionModal && <CompletionModal />}
+
+      {/* Splash screen — on top; unmounts after fade */}
+      {!started && <SplashScreen onStart={() => setStarted(true)} />}
     </div>
   )
 }
 
-function TabBtn({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean
-  onClick: () => void
-  children: React.ReactNode
+function StatusPill({ children, color, icon }: {
+  children: ReactNode
+  color: string
+  icon: Parameters<typeof Ico>[0]['name']
 }) {
   return (
-    <button
-      onClick={onClick}
-      className={`px-3 py-1 rounded-full text-sm font-medium transition-all
-        ${active ? 'bg-indigo-500 text-white' : 'bg-white/10 text-white/60 hover:bg-white/20'}`}
-    >
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6,
+      padding: '5px 11px', borderRadius: 999,
+      background: hexA(color, 0.14), border: `1px solid ${hexA(color, 0.32)}`,
+      color: color, fontSize: 12.5, fontWeight: 700,
+      fontFamily: TC.font, letterSpacing: '0.03em',
+    }}>
+      <Ico name={icon} size={13} color={color} />
       {children}
-    </button>
+    </span>
   )
 }
 
-function TimerHint({ tab }: { tab: TabMode }) {
-  if (tab !== 'space') return null
+function StopwatchPanel() {
   return (
-    <div className="absolute bottom-2 right-3 text-[10px] text-white/25 pointer-events-none">
-      番茄鐘進行中會出現隨機宇宙事件，點擊收集宇宙幣
+    <div style={{
+      position: 'relative', borderRadius: 18, padding: 22, width: 300,
+      background: `linear-gradient(155deg, ${hexA('#16294d', 0.62)}, ${hexA('#081428', 0.66)})`,
+      border: `1px solid ${TC.glassBorder}`,
+      boxShadow: `0 20px 50px ${hexA('#000000', 0.45)}, inset 0 1px 0 ${hexA('#ffffff', 0.08)}`,
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      color: TC.textHi,
+    }}>
+      {/* top sheen */}
+      <div style={{
+        position: 'absolute', top: 0, left: 16, right: 16, height: 1,
+        background: `linear-gradient(90deg, transparent, ${hexA(TC.cyan, 0.4)}, transparent)`,
+      }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+        <Ico name="clock" size={16} color={TC.cyan} />
+        <span style={{ fontFamily: TC.font, fontWeight: 700, letterSpacing: '0.18em', fontSize: 13, color: TC.textMid }}>
+          碼表
+        </span>
+      </div>
+      <ControlPanel />
     </div>
   )
 }
